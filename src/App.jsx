@@ -1,32 +1,40 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun, ArrowUpRight } from 'lucide-react';
 import { FaInstagram, FaGithub } from 'react-icons/fa';
 import QRCodeGenerator from './components/QRCodeGenerator';
 import './index.css';
 
 const translations = {
   pt: {
-    heroTitle: "Bem-vindo ao QR Custom",
-    heroSub: "Crie e gerencie seus QR Codes de forma rápida e personalizada.",
-    getStarted: "Começar Agora"
+    eyebrow: 'Paroni System // Gerador de QR Code',
+    heroTitle: 'QR Custom',
+    heroSub: 'Crie QR Codes personalizados para links, Pix, Wi-Fi, contatos e mais — direto no navegador.',
+    selectLang: 'Selecionar Idioma',
+    toggleTheme: 'Alternar Tema',
+    portfolio: 'rafaelparoni.dev',
   },
   en: {
-    heroTitle: "Welcome to QR Custom",
-    heroSub: "Create and manage your QR Codes quickly and customized.",
-    getStarted: "Get Started"
+    eyebrow: 'Paroni System // QR Code Generator',
+    heroTitle: 'QR Custom',
+    heroSub: 'Create custom QR Codes for links, Pix, Wi-Fi, contacts, and more — right in your browser.',
+    selectLang: 'Select Language',
+    toggleTheme: 'Toggle Theme',
+    portfolio: 'rafaelparoni.dev',
   },
   es: {
-    heroTitle: "Bienvenido a QR Custom",
-    heroSub: "Crea y gestiona tus Códigos QR de forma rápida y personalizada.",
-    getStarted: "Empezar Ahora"
-  }
+    eyebrow: 'Paroni System // Generador de QR Code',
+    heroTitle: 'QR Custom',
+    heroSub: 'Crea Códigos QR personalizados para enlaces, Pix, Wi-Fi, contactos y más — directo en tu navegador.',
+    selectLang: 'Seleccionar Idioma',
+    toggleTheme: 'Cambiar Tema',
+    portfolio: 'rafaelparoni.dev',
+  },
 };
 
 function App() {
   const [theme, setTheme] = useState('dark');
   const [lang, setLang] = useState('pt');
 
-  // Initialize theme
   useEffect(() => {
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme) {
@@ -36,14 +44,12 @@ function App() {
       setTheme(prefersDark ? 'dark' : 'light');
     }
 
-    // Check if language was saved (optional, but good practice)
     const savedLang = localStorage.getItem('lang');
-    if (savedLang) {
+    if (savedLang && translations[savedLang]) {
       setLang(savedLang);
     }
   }, []);
 
-  // Update theme on document
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
@@ -60,50 +66,97 @@ function App() {
     localStorage.setItem('lang', newLang);
   };
 
-  const t = translations[lang];
+  const t = translations[lang] || translations.pt;
 
   return (
     <div className="app-container">
-      <nav className="navbar">
-        <div className="navbar-left" style={{ display: 'flex', gap: '1rem' }}>
-          <a href={import.meta.env.VITE_INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="Instagram">
-            <FaInstagram size={24} />
+      <header className="navbar">
+        <div className="container navbar__inner">
+          <a href="#" className="navbar__brand">
+            <span className="navbar__brand-mark" aria-hidden="true" />
+            <span>QR CUSTOM</span>
+            <span className="navbar__brand-tag">PARONI SYSTEM</span>
           </a>
-          <a href={import.meta.env.VITE_GITHUB_URL} target="_blank" rel="noopener noreferrer" className="icon-btn" aria-label="Github">
-            <FaGithub size={24} />
-          </a>
-        </div>
 
-        <div className="navbar-center">
-          <span className="navbar-brand text-white-forced">QR Custom</span>
-          <span className="navbar-subtitle gradient-text">Paroni System</span>
-        </div>
+          <div className="navbar__actions">
+            <a
+              href={import.meta.env.VITE_INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="navbar__icon-btn"
+              aria-label="Instagram"
+            >
+              <FaInstagram size={17} />
+            </a>
+            <a
+              href={import.meta.env.VITE_GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="navbar__icon-btn"
+              aria-label="GitHub"
+            >
+              <FaGithub size={17} />
+            </a>
 
-        <div className="navbar-right">
-          <select
-            className="lang-select"
-            value={lang}
-            onChange={handleLangChange}
-            aria-label="Selecionar Idioma"
-          >
-            <option value="pt">PT</option>
-            <option value="en">EN</option>
-            <option value="es">ES</option>
-          </select>
+            <span className="navbar__divider" aria-hidden="true" />
 
-          <button
-            className="icon-btn"
-            onClick={toggleTheme}
-            aria-label="Alternar Tema"
-          >
-            {theme === 'dark' ? <Sun size={24} /> : <Moon size={24} />}
-          </button>
+            <select
+              className="navbar__lang-select"
+              value={lang}
+              onChange={handleLangChange}
+              aria-label={t.selectLang}
+            >
+              <option value="pt">PT</option>
+              <option value="en">EN</option>
+              <option value="es">ES</option>
+            </select>
+
+            <button
+              type="button"
+              className="navbar__icon-btn"
+              onClick={toggleTheme}
+              aria-label={t.toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+          </div>
         </div>
-      </nav>
+      </header>
 
       <main className="main-content">
-        <QRCodeGenerator lang={lang} />
+        <div className="container">
+          <section className="page-header animate-fade-in">
+            <div className="eyebrow">
+              <span className="eyebrow__mark" aria-hidden="true" />
+              <span>{t.eyebrow}</span>
+            </div>
+            <div className="page-header__row">
+              <h1 className="page-header__title">{t.heroTitle}</h1>
+              <p className="page-header__subtitle">{t.heroSub}</p>
+            </div>
+          </section>
+
+          <QRCodeGenerator lang={lang} />
+        </div>
       </main>
+
+      <footer className="site-footer">
+        <div className="container">
+          <div className="site-footer__inner">
+            <span>© {new Date().getFullYear()} Rafael Paroni — Paroni System</span>
+            <a
+              href="https://rafaelparoni.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="site-footer__link"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+            >
+              <span>{t.portfolio}</span>
+              <ArrowUpRight size={13} />
+            </a>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
