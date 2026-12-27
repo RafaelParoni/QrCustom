@@ -72,11 +72,23 @@ function App() {
     <div className="app-container">
       <header className="navbar">
         <div className="container navbar__inner">
-          <a href="#" className="navbar__brand">
-            <span className="navbar__brand-mark" aria-hidden="true" />
-            <span>QR CUSTOM</span>
-            <span className="navbar__brand-tag">PARONI SYSTEM</span>
-          </a>
+          <div className="navbar__left">
+            <a href="#" className="navbar__brand">
+              <span className="navbar__brand-mark" aria-hidden="true" />
+              <span>QR CUSTOM</span>
+              <span className="navbar__brand-tag">PARONI SYSTEM</span>
+            </a>
+
+            <a
+              href="https://rafaelparoni.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="navbar__portfolio-link"
+            >
+              <span>{t.portfolio}</span>
+              <ArrowUpRight size={12} />
+            </a>
+          </div>
 
           <div className="navbar__actions">
             <a

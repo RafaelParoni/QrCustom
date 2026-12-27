@@ -157,6 +157,13 @@ a {
   gap: 16px;
 }
 
+.navbar__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .navbar__brand {
   display: inline-flex;
   align-items: center;
@@ -192,6 +199,28 @@ a {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
   background-color: var(--bg-surface);
+}
+
+.navbar__portfolio-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  padding: 3px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-surface);
+  white-space: nowrap;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.navbar__portfolio-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .navbar__actions {
