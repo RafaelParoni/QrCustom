@@ -74,7 +74,14 @@ function App() {
         <div className="container navbar__inner">
           <div className="navbar__left">
             <a href="#" className="navbar__brand">
-              <span className="navbar__brand-mark" aria-hidden="true" />
+              <img
+                src="/favicon.svg"
+                alt=""
+                aria-hidden="true"
+                className="navbar__brand-icon"
+                width="24"
+                height="24"
+              />
               <span>QR CUSTOM</span>
               <span className="navbar__brand-tag">PARONI SYSTEM</span>
             </a>

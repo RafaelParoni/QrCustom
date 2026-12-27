@@ -181,11 +181,10 @@ a {
   color: var(--accent);
 }
 
-.navbar__brand-mark {
-  width: 8px;
-  height: 8px;
-  background-color: var(--accent);
-  border-radius: 1px;
+.navbar__brand-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
 }
 
