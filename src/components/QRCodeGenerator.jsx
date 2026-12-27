@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { QRCodeCanvas } from 'qrcode.react';
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react';
 import { Download, Upload, X } from 'lucide-react';
 import {
   generateEmail,
@@ -20,8 +20,12 @@ const translations = {
     upload: 'Logo no Centro (Opcional)',
     btnUpload: 'Escolher Imagem',
     btnRemove: 'Remover',
-    btnDownload: 'Baixar PNG',
+    btnDownload: 'Baixar',
     logoActive: 'Logo aplicada',
+    formatLabel: 'Formato da Imagem',
+    resolutionLabel: 'Resolução',
+    qualityLabel: 'Qualidade',
+    vectorNote: 'Vetor escalável sem perda de qualidade',
     types: {
       url: 'URL',
       text: 'Texto',
@@ -72,8 +76,12 @@ const translations = {
     upload: 'Center Logo (Optional)',
     btnUpload: 'Choose Image',
     btnRemove: 'Remove',
-    btnDownload: 'Download PNG',
+    btnDownload: 'Download',
     logoActive: 'Logo applied',
+    formatLabel: 'Image Format',
+    resolutionLabel: 'Resolution',
+    qualityLabel: 'Quality',
+    vectorNote: 'Scalable vector with lossless quality',
     types: {
       url: 'URL',
       text: 'Text',
@@ -124,8 +132,12 @@ const translations = {
     upload: 'Logo Central (Opcional)',
     btnUpload: 'Elegir Imagen',
     btnRemove: 'Eliminar',
-    btnDownload: 'Descargar PNG',
+    btnDownload: 'Descargar',
     logoActive: 'Logo aplicado',
+    formatLabel: 'Formato de Imagen',
+    resolutionLabel: 'Resolución',
+    qualityLabel: 'Calidad',
+    vectorNote: 'Vector escalable sin pérdida de calidad',
     types: {
       url: 'URL',
       text: 'Texto',
@@ -171,10 +183,22 @@ const translations = {
   },
 };
 
+const FORMATS = [
+  { id: 'png', label: 'PNG', ext: 'png', mime: 'image/png' },
+  { id: 'jpeg', label: 'JPEG', ext: 'jpeg', mime: 'image/jpeg' },
+  { id: 'webp', label: 'WEBP', ext: 'webp', mime: 'image/webp' },
+  { id: 'svg', label: 'SVG', ext: 'svg', mime: 'image/svg+xml' },
+];
+
+const RESOLUTIONS = [256, 512, 1024, 2048];
+
 export default function QRCodeGenerator({ lang }) {
   const [type, setType] = useState('url');
   const [finalContent, setFinalContent] = useState('https://rafaelparoni.dev');
   const [logoUrl, setLogoUrl] = useState('');
+  const [imageFormat, setImageFormat] = useState('png');
+  const [exportSize, setExportSize] = useState(1024);
+  const [imageQuality, setImageQuality] = useState(90);
 
   const [formData, setFormData] = useState({
     url: 'https://rafaelparoni.dev',
@@ -280,19 +304,49 @@ export default function QRCodeGenerator({ lang }) {
   const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setLogoUrl(url);
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setLogoUrl(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
     }
   };
 
+  const activeFormat = FORMATS.find((item) => item.id === imageFormat) || FORMATS[0];
+  const isLossy = imageFormat === 'jpeg' || imageFormat === 'webp';
+  const isVector = imageFormat === 'svg';
+
   const handleDownload = () => {
+    const typeName = type.toUpperCase();
+    const filename = `${typeName}-QR-CUSTOM.${activeFormat.ext}`;
+
+    if (isVector) {
+      const svgEl = document.getElementById('qr-code-svg');
+      if (!svgEl) return;
+      const serializer = new XMLSerializer();
+      const svgString = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(svgEl)}`;
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = url;
+      downloadLink.download = filename;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(url);
+      return;
+    }
+
     const canvas = document.getElementById('qr-code-canvas');
     if (!canvas) return;
-    const pngUrl = canvas.toDataURL('image/png');
+    const dataUrl = isLossy
+      ? canvas.toDataURL(activeFormat.mime, imageQuality / 100)
+      : canvas.toDataURL(activeFormat.mime);
     const downloadLink = document.createElement('a');
-    downloadLink.href = pngUrl;
-    const typeName = type.toUpperCase();
-    downloadLink.download = `${typeName}-QR-CUSTOM.png`;
+    downloadLink.href = dataUrl;
+    downloadLink.download = filename;
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
@@ -723,7 +777,7 @@ export default function QRCodeGenerator({ lang }) {
         <div className="panel__accent-bar" aria-hidden="true" />
         <div className="panel__header">
           <span className="panel__label">{t.previewLabel}</span>
-          <span className="panel__meta">ECC H · PNG</span>
+          <span className="panel__meta">ECC H · {activeFormat.label}</span>
         </div>
 
         <div className="qr-stage">
@@ -736,23 +790,119 @@ export default function QRCodeGenerator({ lang }) {
             <QRCodeCanvas
               id="qr-code-canvas"
               value={finalContent || ' '}
-              size={250}
+              size={exportSize}
+              style={{ width: '240px', height: '240px' }}
               bgColor="#ffffff"
               fgColor="#000000"
               level="H"
               includeMargin={true}
               imageSettings={
                 logoUrl
-                  ? { src: logoUrl, x: undefined, y: undefined, height: 50, width: 50, excavate: true }
+                  ? {
+                      src: logoUrl,
+                      x: undefined,
+                      y: undefined,
+                      height: Math.round(exportSize * 0.2),
+                      width: Math.round(exportSize * 0.2),
+                      excavate: true,
+                    }
                   : undefined
               }
             />
+            {isVector && (
+              <div style={{ display: 'none' }} aria-hidden="true">
+                <QRCodeSVG
+                  id="qr-code-svg"
+                  value={finalContent || ' '}
+                  size={512}
+                  bgColor="#ffffff"
+                  fgColor="#000000"
+                  level="H"
+                  includeMargin={true}
+                  imageSettings={
+                    logoUrl
+                      ? {
+                          src: logoUrl,
+                          x: undefined,
+                          y: undefined,
+                          height: 102,
+                          width: 102,
+                          excavate: true,
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+            )}
           </div>
         </div>
 
         <div className="qr-preview-caption">
-          <span>250×250 PX</span>
-          <span>{type.toUpperCase()}-QR-CUSTOM.PNG</span>
+          <span>{isVector ? 'VECTOR · SVG' : `${exportSize}×${exportSize} PX`}</span>
+          <span>{`${type.toUpperCase()}-QR-CUSTOM.${activeFormat.ext.toUpperCase()}`}</span>
+        </div>
+
+        <div className="export-options">
+          <div className="export-group">
+            <span className="form-label--mono">{t.formatLabel}</span>
+            <div className="export-pills" role="radiogroup" aria-label={t.formatLabel}>
+              {FORMATS.map((fmt) => (
+                <button
+                  key={fmt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={imageFormat === fmt.id}
+                  className={`export-pill ${imageFormat === fmt.id ? 'export-pill--active' : ''}`}
+                  onClick={() => setImageFormat(fmt.id)}
+                >
+                  {fmt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!isVector ? (
+            <div className="export-group">
+              <span className="form-label--mono">{t.resolutionLabel}</span>
+              <div className="export-pills" role="radiogroup" aria-label={t.resolutionLabel}>
+                {RESOLUTIONS.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    role="radio"
+                    aria-checked={exportSize === size}
+                    className={`export-pill ${exportSize === size ? 'export-pill--active' : ''}`}
+                    onClick={() => setExportSize(size)}
+                  >
+                    {size}px
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <p className="export-note">{t.vectorNote}</p>
+          )}
+
+          {isLossy && (
+            <div className="export-group">
+              <div className="export-slider-head">
+                <label className="form-label--mono" htmlFor="qr-quality-range">
+                  {t.qualityLabel}
+                </label>
+                <span className="export-slider-value">{imageQuality}%</span>
+              </div>
+              <input
+                id="qr-quality-range"
+                type="range"
+                min="50"
+                max="100"
+                step="5"
+                value={imageQuality}
+                onChange={(e) => setImageQuality(Number(e.target.value))}
+                className="export-slider"
+              />
+            </div>
+          )}
         </div>
 
         <div className="qr-preview-actions">
@@ -762,7 +912,7 @@ export default function QRCodeGenerator({ lang }) {
             onClick={handleDownload}
           >
             <Download size={16} />
-            <span>{t.btnDownload}</span>
+            <span>{`${t.btnDownload} ${activeFormat.label}`}</span>
           </button>
         </div>
       </aside>
